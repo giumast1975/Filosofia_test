@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Filosofia 4° Anno – Flashcard</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.2/babel.min.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    *{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}
+    .fadeOut{opacity:0;transform:scale(.95);transition:opacity .18s,transform .18s}
+    .fadeIn{opacity:1;transform:scale(1);transition:opacity .18s,transform .18s}
+  </style>
+</head>
+<body><div id="root"></div>
+<script type="text/babel">
+const {useState}=React;
+
+const AREAS=[
+ {id:'umanesimo',title:'Umanesimo e Rinascimento',emoji:'🎨',color:'#8b5a3c',light:'#f5e6d3',topics:[
+  {l:'Umanesimo: caratteristiche generali',cards:[
+   {f:'Che cosa è l\'Umanesimo?',b:'Movimento culturale che pone l\'uomo al centro: dignità, libertà, capacità di "farsi da sé". Valorizza arti, scienze e letteratura classica. Domanda-chiave: "L\'uomo è artefice del proprio destino?"'},
+   {f:'Come cambia la visione dell\'uomo rispetto al Medioevo?',b:'Dal Medioevo: l\'uomo è peccatore, dipendente da Dio. Umanesimo: ottimismo sulle capacità umane, fiducia nella ragione e nella bellezza. La rottura non è totale ma graduale.'},
+   {f:'Qual è il ruolo dell\'artista nel Rinascimento?',b:'Non è un semplice artigiano, ma un creatore quasi divino. L\'artista è un genio che interpreta la natura e il bello. Questo rispecchia l\'idea di uomo come artefice di sé.'},
+   {f:'Che cosa rappresenta la prospettiva in pittura?',b:'Mettere l\'uomo al centro del quadro, dargli il potere di guardare e comprendere il mondo. È una scelta filosofica: il soggetto umano è al centro, non Dio.'},
+   {f:'Come cambia lo studio della natura?',b:'Da simbolo religioso da interpretare spiritualmente, a realtà da osservare, rappresentare e comprendere scientificamente. La natura è bellezza da riprodurre e ragione da svelare.'},
+   {f:'Quali sono gli ideali umanisti?',b:'Dignità dell\'uomo, libertà di pensiero, importanza dell\'educazione classica (studia humanitatis), valorizzazione di arti e lettere. Critica al potere assoluto e alla superstizione.'},
+   {f:'Cosa significa "homo faber" nel Rinascimento?',b:'L\'uomo come creatore di sé stesso: non è passivo di fronte al destino, ma attivo nel costruire la propria realtà. Capacità, talento e volontà sono fondamentali.'},
+  ]},
+  {l:'Natura e rinascita del sapere',cards:[
+   {f:'Come è vista la natura nel Rinascimento?',b:'Realtà concreta da osservare e comprendere attraverso lo studio. Non solo simbolo religioso, ma fonte di bellezza e sapienza. La natura parla un "linguaggio" che l\'uomo può decifrare.'},
+   {f:'Qual è il ruolo dell\'antichità classica nell\'Umanesimo?',b:'Recupero dei testi greci e latini come modello di sapienza e bellezza. Riscoperta non per nostalgia, ma come fondamento per rinnovare la cultura contemporanea.'},
+   {f:'Come cambia il concetto di educazione?',b:'Dall\'educazione medievale (teologia e scolastica), a una educazione umanista: letteratura, storia, retorica, arti. L\'uomo colto deve essere "uomo universale" (homo universalis).'},
+   {f:'Che cosa è la "studia humanitatis"?',b:'Programma educativo umanista: studio della lingua e letteratura latina e greca, storia, retorica, morale e diritto. Scopo: formare l\'uomo libero e consapevole.'},
+   {f:'Qual è la visione dell\'arte nel Rinascimento?',b:'L\'arte non è decorazione, ma forma suprema di conoscenza. L\'artista unisce ragione, osservazione e creatività. L\'opera d\'arte è espressione di intelligenza e talento umano.'},
+   {f:'Come si rapporta l\'Umanesimo con la religione?',b:'Non è ateo, ma "decentra" Dio. Accanto alla salvezza eterna, valorizza la vita terrena, la bellezza, il piacere intellettuale. Un equilibrio, non una rottura netta.'},
+   {f:'Qual è il significato della "virtù" nel Rinascimento?',b:'Exellentia: eccellenza nel fare, nel creare, nel pensare. Non è virtù morale-religiosa medievale, ma capacità, talento, capacità di realizzare il proprio potenziale umano.'},
+  ]},
+  {l:'Filosofia politica rinascimentale',cards:[
+   {f:'Come cambia il pensiero politico nel Rinascimento?',b:'Dalla teologia medievale a una visione pragmatica dello Stato. La politica è autonoma dalla religione. Lo Stato non è volontà divina, ma creazione umana per utilità.'},
+   {f:'Che cosa è la "ragione di Stato"?',b:'Principio secondo cui lo Stato agisce per il proprio vantaggio, anche al di là della morale tradizionale. Separa l\'etica dalla politica. Fonda il pensiero politico moderno.'},
+   {f:'Come influisce l\'Umanesimo sulla democrazia?',b:'L\'idea che l\'uomo è degno, libero e capace fonda il concetto di cittadino attivo. Non più suddito passivo, ma partecipe della vita civile. Base intellettuale del diritto e della libertà.'},
+  ]},
+ ]},
+
+ {id:'scienza',title:'Rivoluzione Scientifica',emoji:'🔬',color:'#1f4788',light:'#e8f0ff',topics:[
+  {l:'Il metodo scientifico',cards:[
+   {f:'Che cosa caratterizza il nuovo metodo scientifico?',b:'Osservazione sistematica, esperimento controllato, matematica e misura. La verità non è nei libri antichi, ma negli esperimenti. La natura parla "il linguaggio dei numeri".'},
+   {f:'Come cambia il ruolo dell\'esperienza?',b:'Non è semplice osservazione passiva. L\'esperimento è una domanda posta alla natura, controllata e ripetibile. Fallibile, perfezionabile, ma basata su evidenza concreta.'},
+   {f:'Qual è il ruolo della matematica nella scienza?',b:'Linguaggio universale della natura. Descrive le leggi fisiche in modo preciso. Permette previsioni e controlli. Galilei: "Il libro della natura è scritto in caratteri matematici".'},
+   {f:'Come si distacca la scienza dall\'autorità tradizionale?',b:'Dalla fiducia nei testi e nella Chiesa al primato dell\'esperienza. Ogni tesi deve essere provata, non creduta. La verità è oggettiva, verificabile, pubblica.'},
+   {f:'Che cosa è il "dubbio metodico" nella scienza?',b:'Atteggiamento di revisione costante. Non è scetticismo sterile, ma dubbio che spinge alla ricerca. Ogni risultato è provvisorio, aperto a correzioni e miglioramenti.'},
+   {f:'Come influisce la geometria sulla visione del cosmo?',b:'Consente di descrivere matematicamente le orbite e i movimenti celesti. Il cosmo non è più "terra-centro" ma un sistema ordini da leggi matematiche comprensibili all\'uomo.'},
+  ]},
+  {l:'Galileo e l\'eliocentrismo',cards:[
+   {f:'Qual è l\'importanza storica di Galileo?',b:'Applica il cannocchiale all\'osservazione astronomica. Osserva satelliti di Giove, crateri sulla Luna. Dimostra che la realtà celeste non è "perfetta" come credevano. Esempio vivente del nuovo metodo.'},
+   {f:'Che cosa rappresenta il modello eliocentrico?',b:'Il Sole al centro, non la Terra. Crollo delle certezze cosmologiche medievali. L\'uomo non è più centro fisico dell\'universo. Implicazioni filosofiche: umiltà, relativismo prospettico.'},
+   {f:'Come reagisce la Chiesa al modello copernicano?',b:'Inizialmente tolleranza, poi opposizione per conflitto con l\'interpretazione letterale della Bibbia. Processo a Galileo (1633) simboleggia lo scontro tra scienza moderna e autorità tradizionale.'},
+   {f:'Qual è il significato filosofico del cannocchiale?',b:'Estensione artificiale dei sensi. La realtà non si vede ad occhio nudo. Strumenti ampliano la conoscenza. Sfida l\'idea che l\'uomo percepisca naturalmente la verità.'},
+   {f:'Come cambia la visione dell\'universo dopo Galileo?',b:'Da universo finito, terrestre e perfetto, a universo infinito, regolato da leggi matematiche universali. L\'uomo scopre di essere parte di un cosmo vasto e ordinato razionalmente.'},
+  ]},
+  {l:'Newton e la meccanica',cards:[
+   {f:'Che cosa sono le leggi della gravitazione universale?',b:'Newton descrive matematicamente come ogni corpo attrae ogni altro corpo. Non spiega "il perché", solo "il come" quantitativo. Fonda la fisica classica: determinismo, prevedibilità, ordine.'},
+   {f:'Che cosa significa "determinismo meccanicistico"?',b:'L\'universo funziona come una macchina: leggi fisse, causate, prevedibili. Dato lo stato presente di tutte le cose, il futuro è determinato. Elimina spazi per il caso o il miracolo divino.'},
+   {f:'Come influisce Newton sulla visione del Dio?',b:'Dio non interviene costantemente nel cosmo. È l\'Orologiaio che ha costruito e avviato la macchina universo. Separazione tra meccanica naturale e intervento divino.'},
+  ]},
+ ]},
+
+ {id:'razionalismo',title:'Razionalismo',emoji:'💭',color:'#6b2d5c',light:'#f5e6f5',topics:[
+  {l:'Cartesio: il dubbio metodico',cards:[
+   {f:'Che cosa è il "dubbio metodico" di Cartesio?',b:'Metto in dubbio TUTTO (percezioni, ragionamenti, realtà fisica) per trovare una verità indubitabile. Non è scetticismo: è dubbio per costruire su fondamenta certe. Reset del sistema.'},
+   {f:'Che cosa è il "Cogito ergo sum"?',b:'Posso dubitare di tutto (anche dell\'universo esterno), ma NON posso dubitare del fatto che STO PENSANDO. Dall\'atto di pensare deduco l\'esistenza del soggetto pensante. Fondazione certa.'},
+   {f:'Che cosa sono le "idee innate" secondo Cartesio?',b:'Idee presenti dalla nascita nella mente: Dio, infinito, se stess. Non vengono dall\'esperienza, ma sono "impiantate" da Dio. L\'idea di Dio è innata come prova dell\'esistenza di Dio.'},
+   {f:'Come Cartesio prova l\'esistenza di Dio?',b:'Ho l\'idea di infinito, ma sono finito. Non posso aver creato questa idea. Deve venire da Dio (infinito e perfetto). Dio esiste e garantisce che ragione e realtà corrispondono.'},
+   {f:'Che cosa è il "dualismo cartesiano"?',b:'Due sostanze: res cogitans (mente/spirito, non estesa) e res extensa (corpo/materia, estesa nello spazio). Problema: come interagiscono? Cartesio la ignora, genera infinite critiche future.'},
+   {f:'Qual è il ruolo della ragione in Cartesio?',b:'La ragione è il fondamento della conoscenza vera. Si applica mediante il "metodo": divisione del problema in parti, ordine dalla semplice al complesso. Matematica è modello di rigore.'},
+   {f:'Come influisce Cartesio sulla visione della scienza?',b:'Fonda la scienza moderna meccanicistica: l\'universo fisico è res extensa, regolato da leggi matematiche. La mente (res cogitans) è separata e osserva. Separazione mente-natura.'},
+   {f:'Qual è la critica principale al dualismo?',b:'Come due sostanze ontologicamente diverse (mente e corpo) possono interagire? Problema irrisolto. L\'azione reciproca rimane misteriosa. Genera il problema mente-corpo ancora dibattuto oggi.'},
+  ]},
+  {l:'Spinoza: Dio = Natura',cards:[
+   {f:'Che cosa è la "sostanza" in Spinoza?',b:'Una sola sostanza infinita: Dio/Natura. Non creazione dal nulla, ma tutto è espressione necessaria di Dio. Panteismo: Dio permea tutto, non è esterno al mondo.'},
+   {f:'Qual è il concetto di "attributo" in Spinoza?',b:'Proprietà essenziale della sostanza divina. I principali sono Pensiero ed Estensione. Non sono parti di Dio, ma modi di intenderlo. L\'universo non ha "scopo", ma è necessario.'},
+   {f:'Che cosa è la "visione rigorosamente necessaria"?',b:'Nulla accade per caso. Tutto segue da leggi necessarie. Anche le azioni umane sono determinate. Elimina il libero arbitrio tradizionale, ma fornisce comprensione razionale totale.'},
+   {f:'Come intende Spinoza la libertà umana?',b:'Non è assenza di causa, ma è "agire dalla propria natura". Libertà è consapevolezza delle cause che determinano il nostro agire. Comprendere significa acquisire potenza d\'agire.'},
+   {f:'Che cosa è la "gioia" e la "tristezza" in Spinoza?',b:'Non emozioni soggettive, ma aumentare o diminuire della "potenza d\'agire". Gioia: aumento (verso virtù). Tristezza: diminuzione. Etica rifondata su forza vitale, non su dovere morale.'},
+   {f:'Come Spinoza critica il dualismo cartesiano?',b:'Una sola sostanza (Dio), non due. Pensiero ed Estensione sono attributi dello stesso Dio, non sostanze separate. Risolve il problema mente-corpo: sono due aspetti di una realtà unica.'},
+  ]},
+  {l:'Leibniz: le monadi',cards:[
+   {f:'Che cosa sono le "monadi" secondo Leibniz?',b:'Unità semplici, indivisibili, spirituali che costituiscono la realtà. Non sono atomi materiali, ma "centri di forza" dotati di percezione e appetito. Ogni cosa è fatta di monadi.'},
+   {f:'Qual è il concetto di "armonia prestabilita"?',b:'Dio ha accordato le monadi come due orologi perfetti che suonano insieme. Non si influenzano direttamente, ma seguono leggi parallele. Resolve il problema mente-corpo di Cartesio.'},
+   {f:'Che cosa è il "migliore dei mondi possibili"?',b:'Ottimismo metafisico: Dio crea il mondo con meno "male" possibile. Il male è necessario, ma minimizzato. Non significa che il mondo sia privo di male, solo che potrebbe essere peggiore.'},
+   {f:'Come Leibniz unifica razionalismo ed empirismo?',b:'Accoglie idee innate (razionalismo) e il ruolo dell\'esperienza (empirismo). Le monadi hanno "percezioni confuse" (esperienza sensibile) e "percezioni chiare" (ragione). Continuità tra sensibile e intelligibile.'},
+   {f:'Qual è il ruolo della ragione sufficiente?',b:'Principio: ogni fatto ha una ragione, ogni verità ha una causa o fondamento. Nulla accade senza motivo. Dio scegli il migliore mondo possibile per ragioni sufficienti (saggezza e potenza).'},
+  ]},
+ ]},
+
+ {id:'empirismo',title:'Empirismo',emoji:'👁️',color:'#2d5c4f',light:'#e8f5f0',topics:[
+  {l:'Locke: la mente come tabula rasa',cards:[
+   {f:'Che cosa è la "tabula rasa"?',b:'Metafora: la mente nasce come foglio bianco. Nessuna idea innata (contro Cartesio). Tutte le idee vengono dall\'esperienza sensibile. La mente è passiva inizialmente, ricettiva.'},
+   {f:'Qual è la differenza tra impressioni e idee semplici?',b:'Impressioni: dati grezzi dei sensi (vivaci, immediate). Idee semplici: copie mentali meno vivaci. Complesse: combinazione di semplici. Tutto origina dall\'esperienza, nulla dalla ragione innata.'},
+   {f:'Che cosa sono le "qualità primarie" e "secondarie"?',b:'Primarie (oggettive): forma, estensione, movimento, numero. Secondarie (dipendono dal soggetto): colore, odore, sapore. Esiste distinzione tra proprietà reali dell\'oggetto e percezioni soggettive.'},
+   {f:'Come Locke fonda il diritto naturale?',b:'Dalla natura umana: diritti naturali a vita, libertà, proprietà. Lo Stato non li concede, ma li protegge. Se lo Stato viola questi diritti, il popolo ha il diritto di resistenza.'},
+   {f:'Qual è l\'importanza filosofica di Locke?',b:'Fondatore dell\'empirismo moderno. Critica le idee innate. Pone l\'esperienza al fondamento della conoscenza. Influenza enormemente l\'Illuminismo e il pensiero liberale democratico.'},
+  ]},
+  {l:'Berkeley: essere è essere percepito',cards:[
+   {f:'Che cosa significa "esse est percipi"?',b:'Esistere è essere percepito. Le cose non hanno un\'essenza indipendente dalla percezione. La materia come "sostrato" inafferrabile non esiste. Ciò che esiste è la percezione.'},
+   {f:'Come Berkeley affronta il problema della materia?',b:'Accusa Locke: se le qualità primarie sono nelle cose, come si percepiscono? Dimostrazione: tutte le qualità sono correlate alla percezione. Niente di "materiale" esiste al di fuori della mente.'},
+   {f:'Come garantisce la continuità del mondo per Berkeley?',b:'Problema: se le cose esistono solo se percepite, cessano di esistere quando nessuno le guarda? Risposta: Dio percepisce sempre, garantisce l\'ordine e la continuità dell\'universo.'},
+   {f:'Qual è il significato dell\'idealismo di Berkeley?',b:'Il reale è mentale/spirituale. Materia è illusione intellettuale. Solo spiriti (Dio, io, altre persone) e le loro percezioni/idee sono reali. Non è irrazzionale: spiega l\'ordine dell\'universo.'},
+  ]},
+  {l:'Hume: lo scetticismo moderato',cards:[
+   {f:'Qual è la differenza tra impressioni e idee in Hume?',b:'Impressioni: percezioni vive e immediate dei sensi. Idee: copie meno vivaci delle impressioni, dalla memoria o fantasia. Ogni idea deriva da un\'impressione. Il legame traccia i limiti della conoscenza.'},
+   {f:'Che cosa critica Hume del concetto di "causa"?',b:'Non vediamo mai una causa. Vediamo solo successione di eventi. Colleghiamo due eventi per ABITUDINE, non per necessità oggettiva. Manca l\'elemento di "connessione necessaria" che immaginiamo.'},
+   {f:'Che cosa è l\'"abitudine"?',b:'Meccanismo psicologico per cui eventi frequenti creano aspettativa. Non è razionale ma pragmatica. Fondamento della causalità non è ragione, ma abito mentale evolutivamente utile.'},
+   {f:'Come Hume affronta l\'induzione?',b:'Problama: dal passato al futuro non c\'è garanzia logica. Il sole è sorto ogni giorno, ma domani potrebbe non sorgere. La speranza che il futuro somiglli al passato è abitudine, non ragione.'},
+   {f:'Che cosa è lo "scetticismo moderato" di Hume?',b:'Non nega la realtà, ma riconosce i limiti della ragione. Accetta che la ragione è debole, l\'abitudine è forte. Nel pratico, ci fidiamo dell\'abitudine. Filosoficamente, manteniamo il dubbio.'},
+   {f:'Quale influenza ebbe Hume su Kant?',b:'Hume "svegliò Kant dal sonno dogmatico". Mostrava che la causalità non è certa dalla ragione. Spinge Kant a ricostruire la fondazione del sapere scientifico oltre il dualismo razionalismo/empirismo.'},
+  ]},
+ ]},
+
+ {id:'illuminismo',title:'Illuminismo',emoji:'💡',color:'#d4af37',light:'#fef8e8',topics:[
+  {l:'Principi illuministi',cards:[
+   {f:'Che cosa è l\'Illuminismo?',b:'Movimento di fiducia nella ragione, nella critica, nella possibilità di riformare la società. "Sapere aude" (osa sapere): usa il tuo intelletto senza la guida di un altro. Lotta contro superstizione, fanatismo, ignoranza.'},
+   {f:'Qual è il ruolo della ragione nell\'Illuminismo?',b:'Strumento universale di critica. Applica a religione, politica, morale, scienza. Non è ragione astratta (come in Cartesio), ma ragione "calda" che vuole cambiare il mondo, riformarlo.'},
+   {f:'Che cosa è l\'"Enciclopedia"?',b:'Diderot e D\'Alembert: raccolta sistematica di tutto il sapere umano. Simbolo dell\'Illuminismo: divulgazione, democratizzazione del sapere. Combatte l\'ignoranza attraverso l\'educazione del popolo.'},
+   {f:'Come l\'Illuminismo affronta la religione?',b:'Non sempre ateo, ma critico verso il fanatismo religioso e l\'intolleranza. Separa fede da ragione. Religione naturale (Dio come ragione, non miracoli) vs religione rivelata (fonte di fanatismo).'},
+   {f:'Qual è l\'atteggiamento illuminista verso la tradizione?',b:'Critica la tradizione pura. Se una tradizione resiste alla critica razionale, va rifiutata. Se resiste e ha buone ragioni, va mantenuta. La ragione è il criterio universale di giudizio.'},
+   {f:'Come l\'Illuminismo influisce sulla politica?',b:'Progetti di riforma: diritti del cittadino, tolleranza religiosa, istruzione pubblica, abolizione della tortura. Lo Stato deve servire il benessere popolare, non l\'ordine assoluto del sovrano.'},
+   {f:'Che cosa è il "dispotismo illuminato"?',b:'Sovrano che usa il suo potere assoluto per riformare la società secondo i principi razionali. Paradosso: libertà dal sovrano illuminato, non libertà nel senso moderno. Limite intrinseco dell\'assolutismo.'},
+  ]},
+  {l:'Aufklärung e sapere',cards:[
+   {f:'Che cosa significa "Aufklärung"?',b:'Termine tedesco per Illuminismo. "Illuminazione", uscire dalle tenebre dell\'ignoranza. Non è solo movimento, ma processo di "divenire illuminati", di crescita nella consapevolezza razionale e morale.'},
+   {f:'Qual è il ruolo dell\'educazione nell\'Illuminismo?',b:'Fondamentale. Stato deve fornire educazione pubblica universale. La ragione si sviluppa attraverso l\'educazione. Popolo ignorante è strumento del fanatismo religioso e del potere assoluto.'},
+  ]},
+ ]},
+
+ {id:'politico',title:'Pensiero Politico Moderno',emoji:'⚖️',color:'#1a5f4a',light:'#e8f5f0',topics:[
+  {l:'Hobbes: il Leviatano',cards:[
+   {f:'Qual è la situazione nello "stato di natura" secondo Hobbes?',b:'"Homo homini lupus": guerra di tutti contro tutti. Niente proprietà, niente legge, niente morale. La vita è "solitaria, povera, brutale e breve". Paura costante della morte violenta.'},
+   {f:'Come si esce dallo stato di natura in Hobbes?',b:'Patto sociale: tutti cedono il potere a un sovrano unico (Leviatano). Sovrano non è parte del patto, è assoluto. Scopo: sicurezza. Convenienza: è meglio avere ordine assoluto che guerra permanente.'},
+   {f:'Che cosa è il "Leviatano"?',b:'Metafora: mostro biblico che rappresenta lo Stato assoluto. Un corpo artificiale creato dagli uomini, ma onnipotente una volta creato. Simboleggia il potere centralizzato che garantisce la pace.'},
+   {f:'Qual è la visione della libertà in Hobbes?',b:'Libertà è assenza di impedimento. Nello stato di natura è massima, ma inutile (guerra). Con lo Stato è ridotta, ma è libertà "vera" (ordine, sicurezza). Scambio: libertà naturale per libertà civile.'},
+   {f:'Come Hobbes fonda il diritto?',b:'Non da natura o Dio, ma dalla volontà del sovrano. Il sovrano non è vincolato da nulla. Diritto è ciò che il sovrano ordina. Giustizia = obbedienza. Critica radicale della visione medievale.'},
+  ]},
+  {l:'Locke: diritti naturali e governo limitato',cards:[
+   {f:'Quali sono i diritti naturali secondo Locke?',b:'Vita, libertà e proprietà. Preesistono allo Stato. Uomo ha diritto di appropriarsi della natura attraverso il lavoro: "Il mio lavoro rende mio". Diritti sono universali e inalienabili.'},
+   {f:'Come funziona il patto sociale in Locke?',b:'Uomini si uniscono per proteggere meglio i diritti naturali. Governo è creato per questo scopo (fiduciario). Se il governo tradisce lo scopo, il popolo può resistere e rovesciarlo.'},
+   {f:'Che cosa è il "diritto di resistenza"?',b:'Se lo Stato viola i diritti per cui è stato creato (vita, libertà, proprietà), il popolo ha il diritto di cambiare il governo. Non è anarchia, ma diritto costituzionale fondamentale.'},
+   {f:'Come Locke intende la proprietà?',b:'Nasce dal lavoro individuale: trasformo ciò che non è mio in mio attraverso l\'attività. Limite: non posso accumulare più di quanto consumo (conservante). Fondamento dei diritti economici liberali moderni.'},
+   {f:'Qual è il ruolo dello Stato in Locke?',b:'Garante dei diritti naturali, non loro creatore. Stato è limitato: non può violare i diritti che protegge. Separazione dei poteri: legislativo, esecutivo, federativo. Fonamento della costituzione liberale moderna.'},
+   {f:'Quale differenza con Hobbes?',b:'Hobbes: sovrano assoluto è soluzione. Locke: governo limitato è soluzione. Hobbes teme l\'anarchia. Locke teme il dispotismo. Due visioni del contratto sociale fondamentalmente diverse.'},
+  ]},
+  {l:'Rousseau: la volontà generale',cards:[
+   {f:'Che cosa è il "contratto sociale" in Rousseau?',b:'I cittadini non cedono il potere a un sovrano esterno, ma lo esercitano collettivamente. Sovranità popolare: il popolo è sovrano. Nessuno comanda nessuno perché tutti comandiamo insieme.'},
+   {f:'Che cos\'è la "volontà generale"?',b:'Non è somma degli interessi privati. È l\'interesse comune, il bene collettivo. Può coincidere con la volontà della maggioranza, ma non sempre. È razionale, orientata al bene comune.'},
+   {f:'Come Rousseau critica la proprietà privata?',b:'"Primo che disse questo è mio": inizio della diseguaglianza. Proprietà è naturale per il necessario, ma accumulo è ingiusto. Società dovrebbe limitare l\'eccesso di ricchezza e povertà.'},
+   {f:'Qual è l\'idea di libertà in Rousseau?',b:'Libertà civile: mi obbedisco quando obbedisco a una legge che mi do da me. Libertà è non sottomissione a volontà straniera, ma autogoverno collettivo. Libertà morale: obbedire alla legge che la ragione suggerisce.'},
+   {f:'Come Rousseau intende la democrazia?',b:'Democrazia diretta: il popolo partecipa attivamente alla politica. Non rappresentanza, ma coinvolgimento diretto. Rousseau è critico della democrazia rappresentativa (tradimento della sovranità popolare).'},
+   {f:'Quale influenza ha Rousseau sulla Rivoluzione Francese?',b:'Idee di sovranità popolare, volontà generale, critica della diseguaglianza alimentano la Rivoluzione. Tuttavia, la sua democrazia diretta non è facilmente applicabile su scala nazionale. Tensione tra ideale e realizzazione.'},
+  ]},
+ ]},
+
+ {id:'kant',title:'Kant: Critica e Autonomia',emoji:'⚖️',color:'#5c2d6b',light:'#f5e8f5',topics:[
+  {l:'La "rivoluzione copernicana" di Kant',cards:[
+   {f:'Che cosa è la "rivoluzione copernicana" kantiana?',b:'Non l\'oggetto adatta il soggetto, ma il soggetto adatta l\'oggetto alla propria struttura. Non conosciamo la cosa in sé, ma come APPARE attraverso le forme della nostra sensibilità (spazio e tempo).'},
+   {f:'Che cosa sono "spazio" e "tempo" per Kant?',b:'Non proprietà delle cose in sé, ma forme a priori della sensibilità. Occhiali mentali con cui vediamo tutto. Sono soggettivi per origine, ma universali e necessari. Spiegano la geometria euclidea e il tempo fisico.'},
+   {f:'Che cosa sono le "categorie dell\'intelletto"?',b:'Forme a priori del pensiero: causalità, sostanza, unità, pluralità, etc. Strutture mediante cui l\'intelletto sintetizza il molteplice sensibile in un\'esperienza coerente. Non le creiamo, ma le applichiamo.'},
+   {f:'Che cosa significa "fenomeno" e "noumeno"?',b:'Fenomeno: cosa come appare a noi, strutturata da spazio, tempo, categorie. Noumeno: cosa in sé, inconoscibile. Non negher la cosa in sé, ma affermiamo i limiti della nostra conoscenza.'},
+   {f:'Come Kant sintetizza razionalismo ed empirismo?',b:'Razionalismo: strutture a priori (spazio, tempo, categorie). Empirismo: conoscenza richiede esperienza sensibile. Sintesi: strutture a priori organizzano l\'esperienza sensibile. Giudizi sintetici a priori sono possibili.'},
+   {f:'Che cosa sono i "giudizi sintetici a priori"?',b:'Ampliano la conoscenza (sintetici) e sono necessari/universali (a priori). Esempi: "Ogni evento ha una causa", "2+3=5". Fondano la matematica, la fisica, la metafisica come scienze razionali rigorose.'},
+   {f:'Qual è la critica alle pretese della ragione pura?',b:'La ragione va oltre i limiti dell\'esperienza possibile. Genera antinomie (conflitti logici): l\'universo è infinito o finito? Libero arbitrio o determinismo? Illecito applicare categorie (causalità) a Dio, anima, mondo intero.'},
+   {f:'Che cosa è il "criticismo"?',b:'Indagine critica dei limiti e delle possibilità della ragione. Non la ragione fallisce, ma colui che la usa oltre i suoi confini. Kant non nega la conoscenza, la fonda su basi certe entro i limiti dell\'esperienza possibile.'},
+  ]},
+  {l:'L\'etica kantiana: dovere e autonomia',cards:[
+   {f:'Che cosa è l\'"imperativo categorico"?',b:'Agisci solo secondo quella massima che puoi volere diventi legge universale. Criterio morale oggettivo, non basato su conseguenze (utilitarismo) o inclinazioni soggettive. Fornisce il fondamento della moralità.'},
+   {f:'Come si applica l\'imperativo categorico?',b:'Test: "Se tutti facessero come sto per fare, il mondo reggerebbe?" Se la massima non può diventare legge universale senza contraddizione, è immorale. Esempio: mentire non può universalizzarsi (la menzogna presuppone verità).'},
+   {f:'Qual è il ruolo del dovere in Kant?',b:'Azione ha valore morale solo se compiuta per dovere, non per inclinazione (simpatia, egoismo). Aiuto il povero per dovere morale, non per sentimento. Questo è il fondamento della dignità morale.'},
+   {f:'Che cosa significa "agire per dovere"?',b:'Agire perché la ragione morale (imperativo categorico) lo comanda, non perché lo desidero. È difficile, richiede "austerità". La virtù è lotta contro le inclinazioni naturali per obbedire alla legge razionale.'},
+   {f:'Come Kant vede la libertà umana?',b:'Libertà è autonomia della volontà: auto-governo secondo la legge morale che la ragione stabilisce. Non è assenza di causa, ma causalità della ragione pratica. Libertà = obbedienza a leggi che ci diamo da noi.'},
+   {f:'Che cosa è l\'"imperativo ipotetico"?',b:'"Se vuoi il fine, devi usare i mezzi". Moralmente neutro: dipende dal fine. Non è imperativo morale. La moralità è solo nell\'imperativo categorico, che non dipende da fini contingenti.'},
+   {f:'Qual è la formula della "persona come fine"?',b:'"Agisci sempre in modo da trattare l\'umanità, sia in te stesso che negli altri, sempre come fine, mai come semplice mezzo". Fondamento della dignità umana e dei diritti umani moderni.'},
+   {f:'Come Kant intende il bene supremo?',b:'"Virtù" (adempimento del dovere) + "felicità" proporzionata alla virtù. Ideale di giustizia morale. Realizzato solo da una volontà santa o nel regno di Dio oltre il mondo sensibile.'},
+  ]},
+  {l:'Politica e diritto in Kant',cards:[
+   {f:'Qual è il principio universale del diritto secondo Kant?',b:'"Agisci esternamente in modo che il libero uso della tua libertà si accordi con il libero uso della libertà di ogni altro secondo una legge universale". Legittimo tutto ciò che non impedisce agli altri la libertà.'},
+   {f:'Come Kant fonda lo Stato?',b:'Stato è strumento per garantire il diritto di libertà reciproca. Non per educare moralmente, ma per proteggere l\'esercizio della libertà. Diritto è aspetto esteriore, moralità è aspetto interiore.'},
+   {f:'Che cosa è la "pace perpetua" in Kant?',b:'Ideale teorico verso cui l\'umanità tende. Federazione di Stati liberi e costituzionali, dove i cittadini partecipano (non la guerra è decisa da pochi), rende la guerra indesiderabile (calcolo economico).'},
+  ]},
+ ]},
+];
+
+function genPDF(){
+  const h=`<!DOCTYPE html><html lang="it"><head><meta charset="UTF-8"><title>Filosofia 4° Anno</title>
+  <style>*{margin:0;padding:0;box-sizing:border-box}body{font-family:'Helvetica Neue',Arial;color:#1a1a2e;padding:36px;font-size:13px}.hd{text-align:center;margin-bottom:32px;padding-bottom:18px;border-bottom:3px solid #1f4788}.hd h1{font-size:26px;color:#1a1a2e}.hd p{color:#666;margin-top:6px}.area{margin-bottom:28px;page-break-inside:avoid}.ah{color:white;padding:11px 18px;border-radius:8px 8px 0 0}.ah h2{font-size:16px;font-weight:700}.ab{border:1px solid #ddd;border-top:none;border-radius:0 0 8px 8px;padding:14px 18px}.st{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;margin:12px 0 7px 0}.st:first-child{margin-top:0}ul{padding-left:16px}li{line-height:1.75;color:#333}.ft{text-align:center;margin-top:28px;font-size:10px;color:#999;border-top:1px solid #eee;padding-top:14px}@media print{body{padding:20px}}</style></head><body>
+  <div class="hd"><h1>Filosofia 4° Anno</h1><p>Piano di Studio – Flashcard</p></div>
+  ${AREAS.map(a=>`<div class="area"><div class="ah" style="background:${a.color}"><h2>${a.emoji} ${a.title}</h2></div><div class="ab"><div class="st" style="color:${a.color}">Argomenti</div><ul>${a.topics.map(t=>`<li>${t.l} <em style="color:#888">(${t.cards.length} card)</em></li>`).join('')}</ul></div></div>`).join('')}
+  <div class="ft">Filosofia 4° Anno – Materiale di studio</div>
+  </body></html>`;
+  const w=window.open('','_blank');w.document.write(h);w.document.close();setTimeout(()=>w.print(),400);
+}
+
+function App(){
+  const [view,setView]=useState('home');
+  const [cards,setCards]=useState([]);
+  const [lbl,setLbl]=useState('');
+  const [idx,setIdx]=useState(0);
+  const [phase,setPhase]=useState('question');
+  const [answers,setAnswers]=useState([]);
+  const [fading,setFading]=useState(false);
+
+  const start=(c,label)=>{
+    setCards(c);setLbl(label);setIdx(0);setPhase('question');setAnswers([]);setFading(false);setView('study');
+  };
+
+  const flip=()=>{
+    if(phase==='answer')return;
+    setFading(true);
+    setTimeout(()=>{setPhase('answer');setFading(false);},180);
+  };
+
+  const answer=knew=>{
+    const a=[...answers,knew];
+    setAnswers(a);
+    if(idx<cards.length-1){
+      setFading(true);
+      setTimeout(()=>{setIdx(i=>i+1);setPhase('question');setFading(false);},180);
+    }else{
+      setTimeout(()=>setView('results'),300);
+    }
+  };
+
+  const score=answers.filter(Boolean).length;
+  const pct=answers.length?Math.round(score/answers.length*100):0;
+  const wrong=cards.filter((_,i)=>!answers[i]);
+
+  if(view==='home')return(
+    <div className="min-h-screen pb-8" style={{background:'linear-gradient(160deg,#0f1f3c 0%,#1a2f5f 50%,#2d4a7f 100%)'}}>
+      <div className="max-w-lg mx-auto px-4 pt-8">
+        <div className="flex items-center justify-between mb-6">
+          <div>
+            <h1 className="text-white text-2xl font-bold">Filosofia 4°</h1>
+            <p className="text-white/50 text-xs">Studio con flashcard</p>
+          </div>
+          <button onClick={genPDF} className="bg-white/15 hover:bg-white/25 text-white text-xs font-medium px-3 py-2 rounded-full border border-white/20 transition-all">📄 PDF</button>
+        </div>
+
+        {AREAS.map(area=>(
+          <div key={area.id} className="mb-5">
+            <div className="flex items-center gap-2 mb-2 px-1">
+              <span className="text-lg">{area.emoji}</span>
+              <h2 className="text-white font-semibold text-base">{area.title}</h2>
+              <span className="text-white/40 text-xs ml-auto">{area.topics.reduce((a,t)=>a+t.cards.length,0)} card</span>
+            </div>
+            <div className="flex flex-col gap-2">
+              {area.topics.map((t,i)=>(
+                <button key={i} onClick={()=>start(t.cards,t.l)}
+                  className="bg-white rounded-xl px-4 py-3 text-left flex items-center justify-between hover:shadow-lg transition-all active:scale-98">
+                  <div>
+                    <div className="text-gray-800 font-medium text-sm">{t.l}</div>
+                    <div className="text-xs mt-0.5" style={{color:area.color}}>{t.cards.length} flashcard</div>
+                  </div>
+                  <span className="text-gray-300 text-xl ml-3">›</span>
+                </button>
+              ))}
+              <button onClick={()=>start(area.topics.flatMap(t=>t.cards),area.title+' – Tutto')}
+                className="rounded-xl px-4 py-3 text-left flex items-center justify-between border border-white/30 bg-white/10 hover:bg-white/20 transition-all">
+                <span className="text-white text-sm font-medium">📖 Studia tutto {area.emoji}</span>
+                <span className="text-white/40 text-xs">{area.topics.reduce((a,t)=>a+t.cards.length,0)}</span>
+              </button>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+
+  if(view==='study'){
+    const card=cards[idx];
+    const pbar=((idx+1)/cards.length)*100;
+    const area=AREAS.find(a=>a.topics.some(t=>t.l===lbl||lbl.includes(a.title)))||AREAS[0];
+    return(
+      <div className="min-h-screen flex flex-col" style={{background:`linear-gradient(160deg,#0f1f3c 0%,${area.color} 70%)`}}>
+        <div className="px-4 pt-6 pb-3 max-w-lg mx-auto w-full">
+          <div className="flex items-center justify-between mb-3">
+            <button onClick={()=>setView('home')} className="text-white/60 hover:text-white text-sm transition-colors">← Home</button>
+            <span className="text-white/60 text-xs">{idx+1} / {cards.length}</span>
+          </div>
+          <div className="w-full h-1.5 bg-white/20 rounded-full overflow-hidden">
+            <div className="h-full bg-white rounded-full transition-all duration-300" style={{width:`${pbar}%`}}/>
+          </div>
+          <p className="text-white/60 text-xs mt-2 truncate">{lbl}</p>
+        </div>
+
+        <div className="flex-1 flex flex-col items-center justify-center px-4 pb-6 max-w-lg mx-auto w-full">
+          <div onClick={phase==='question'?flip:undefined}
+            className={`w-full rounded-3xl shadow-2xl bg-white p-7 flex flex-col items-center justify-center text-center mb-5 ${phase==='question'?'cursor-pointer':''} ${fading?'fadeOut':'fadeIn'}`}
+            style={{minHeight:'240px'}}>
+            {phase==='question'?(
+              <>
+                <div className="text-xs font-bold uppercase tracking-widest px-3 py-1 rounded-full mb-5" style={{background:area.light,color:area.color}}>Domanda</div>
+                <p className="text-gray-800 font-semibold text-lg leading-snug">{card?.f}</p>
+                <p className="text-gray-300 text-xs mt-6">Tocca per la risposta</p>
+              </>
+            ):(
+              <>
+                <div className="text-xs font-bold uppercase tracking-widest px-3 py-1 rounded-full mb-5 bg-green-50 text-green-700">Risposta</div>
+                <p className="text-gray-700 text-base leading-relaxed">{card?.b}</p>
+              </>
+            )}
+          </div>
+
+          {phase==='answer'&&(
+            <div className="w-full flex flex-col gap-3">
+              <button onClick={()=>answer(true)}
+                className="w-full py-4 rounded-2xl text-white font-semibold text-base transition-all active:scale-98"
+                style={{background:'#1a6e47'}}>
+                ✓ Lo sapevo
+              </button>
+              <button onClick={()=>answer(false)}
+                className="w-full py-4 rounded-2xl text-white font-semibold text-base transition-all active:scale-98"
+                style={{background:'#c0392b'}}>
+                ✗ Non ancora
+              </button>
+            </div>
+          )}
+
+          {phase==='question'&&(
+            <button onClick={flip}
+              className="w-full py-4 rounded-2xl text-white font-semibold text-base border border-white/30 bg-white/15 hover:bg-white/25 transition-all">
+              Mostra risposta
+            </button>
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  if(view==='results'){
+    const area=AREAS.find(a=>a.topics.some(t=>t.l===lbl||lbl.includes(a.title)))||AREAS[0];
+    const color=pct>=80?'#1a6e47':pct>=60?'#b45309':'#c0392b';
+    const msg=pct===100?'Perfetto! 🏆':pct>=80?'Ottimo! 🎉':pct>=60?'Buon lavoro 💪':'Ripassare ancora 📚';
+    return(
+      <div className="min-h-screen flex flex-col items-center justify-center px-4 py-8" style={{background:`linear-gradient(160deg,#0f1f3c 0%,${area.color} 70%)`}}>
+        <div className="max-w-sm w-full">
+          <div className="text-center mb-6">
+            <div className="inline-flex items-center justify-center w-32 h-32 rounded-full bg-white shadow-2xl mb-4">
+              <div><div className="text-4xl font-bold" style={{color}}>{pct}%</div><div className="text-xs text-gray-400 mt-0.5">{score}/{cards.length}</div></div>
+            </div>
+            <h2 className="text-white text-2xl font-bold">{msg}</h2>
+          </div>
+          <div className="bg-white/10 border border-white/20 rounded-2xl px-5 py-4 mb-5">
+            <div className="flex justify-between mb-2">
+              <span className="text-white/70 text-sm">✓ Sapevo</span>
+              <span className="text-green-400 font-semibold">{score}</span>
+            </div>
+            <div className="flex justify-between">
+              <span className="text-white/70 text-sm">✗ Da ripassare</span>
+              <span className="font-semibold" style={{color:wrong.length>0?'#f87171':'#4ade80'}}>{wrong.length}</span>
+            </div>
+          </div>
+          <div className="flex flex-col gap-3">
+            {wrong.length>0&&(
+              <button onClick={()=>start(wrong,lbl+' – Ripassare')}
+                className="w-full py-4 rounded-2xl text-white font-semibold text-base transition-all"
+                style={{background:area.color,border:'2px solid rgba(255,255,255,.3)'}}>
+                🔁 Ripassare le {wrong.length} sbagliate
+              </button>
+            )}
+            <button onClick={()=>start(cards,lbl)}
+              className="w-full py-4 rounded-2xl text-white font-semibold text-base bg-white/15 hover:bg-white/25 border border-white/20 transition-all">
+              ↺ Ricomincia
+            </button>
+            <button onClick={()=>setView('home')}
+              className="w-full py-4 rounded-2xl text-white/70 hover:text-white font-medium transition-all">
+              ← Home
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+</body>
+</html>
